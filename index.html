@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>عيون متحركة + فم عريض تفاعلي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            touch-action: pan-y;
+        }
+
+        /* الحاوية الرئيسية - عمودية */
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            width: 100%;
+            padding: 20px;
+            pointer-events: none;
+        }
+
+        /* حاوية العيون */
+        .eyes-row {
+            display: flex;
+            gap: min(12vw, 100px);
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            pointer-events: none;
+        }
+
+        .eye-wrapper {
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            filter: drop-shadow(0 0 20px rgba(255,255,255,0.2));
+        }
+
+        /* العين نفسها */
+        .eye {
+            position: relative;
+            width: min(35vw, 220px);
+            height: min(35vw, 220px);
+            background: radial-gradient(circle at 30% 30%, #ffffff, #f5f5f5 70%, #e8e8e8);
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px #2b1e0f, 0 20px 30px rgba(0,0,0,0.8), inset 0 5px 25px rgba(0,0,0,0.2), inset -5px -5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            overflow: hidden;
+            cursor: none;
+            transition: transform 0.1s ease;
+            animation: blink 4s infinite ease-in-out;
+        }
+
+        /* القزحية */
+        .iris {
+            position: absolute;
+            width: 55%;
+            height: 55%;
+            background: radial-gradient(circle at 25% 25%, #4a3828, #1a120a 80%, #0a0704);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.03s linear;
+            will-change: transform;
+            box-shadow: inset 0 8px 15px #000, 0 5px 15px rgba(0,0,0,0.7);
+            border: 1px solid #3a2a1a;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%) translate(0px, 0px);
+        }
+
+        .pupil {
+            width: 45%;
+            height: 45%;
+            background: radial-gradient(circle at 30% 30%, #111, #000 90%);
+            border-radius: 50%;
+            box-shadow: inset 0 0 20px #000;
+            border: 1px solid #222;
+        }
+
+        .highlight {
+            position: absolute;
+            top: 15%;
+            left: 20%;
+            width: 18%;
+            height: 18%;
+            background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,255,255,0.7) 40%, rgba(255,255,255,0) 80%);
+            border-radius: 50%;
+            z-index: 20;
+            pointer-events: none;
+            filter: blur(1px);
+        }
+
+        .highlight-secondary {
+            position: absolute;
+            bottom: 25%;
+            right: 20%;
+            width: 8%;
+            height: 8%;
+            background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.3) 70%, transparent);
+            border-radius: 50%;
+            z-index: 20;
+            pointer-events: none;
+            filter: blur(2px);
+        }
+
+        @keyframes blink {
+            0%, 95%, 100% { transform: scaleY(1); }
+            97% { transform: scaleY(0.1) scaleX(1.02); }
+            98% { transform: scaleY(0.08) scaleX(1.02); }
+            99% { transform: scaleY(0.15) scaleX(1.01); }
+        }
+
+        .eye-shadow {
+            width: 90%;
+            height: 20px;
+            background: radial-gradient(ellipse at center, rgba(0,0,0,0.4) 0%, transparent 80%);
+            border-radius: 50%;
+            margin-top: -15px;
+            filter: blur(8px);
+            z-index: 1;
+        }
+
+        .lid-line {
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, rgba(139,69,19,0.3), transparent);
+            margin-top: -5px;
+            z-index: 10;
+            position: relative;
+            opacity: 0.3;
+        }
+
+        /* ---------- فم أعرض بكثير وأكثر تفاعلية ---------- */
+        .mouth-container {
+            width: 100%;
+            max-width: 650px;
+            height: 140px;  /* أطول لاستيعاب الفم العريض */
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+            filter: drop-shadow(0 15px 20px rgba(0,0,0,0.6));
+        }
+
+        .mouth {
+            width: 360px;           /* أعرض بكثير من السابق */
+            height: 130px;          /* ارتفاع أكبر */
+            background: transparent;
+            border-bottom: 18px solid #ff5f5f;  /* خط أكثر سمكاً */
+            border-radius: 0 0 200px 200px;      /* انحناءة عريضة */
+            box-shadow: 0 20px 25px rgba(0,0,0,0.4), inset 0 -10px 20px rgba(0,0,0,0.3);
+            transition: all 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2);  /* تفاعلية أنعم */
+            transform-origin: center;
+            border-bottom: 18px solid #ff5f5f;
+            border-radius: 0 0 220px 220px;
+            /* لا يوجد خط سفلي إضافي — الفم عبارة عن حافة علوية فقط */
+        }
+
+        /* تعابير الفم العريضة والمتفاعلة */
+        .mouth.expression-smile {
+            border-bottom: 18px solid #ff7a7a;
+            border-radius: 0 0 200px 200px;
+            width: 360px;
+            height: 125px;
+        }
+
+        .mouth.expression-happy {
+            border-bottom: 24px solid #ff3b3b;   /* أسمك */
+            border-radius: 0 0 270px 270px;      /* انحناءة أكبر */
+            width: 400px;                         /* أعرض */
+            height: 145px;
+            transform: scale(1.02) translateY(-3px);
+            border-bottom: 24px solid #ff3b3b;
+        }
+
+        .mouth.expression-surprise {
+            border-bottom: 12px solid #ffb3b3;
+            border-radius: 50% 50% 40% 40%;       /* شكل مفاجئ دائري */
+            width: 280px;                          /* أعرض بقدر */
+            height: 100px;
+            transform: scale(0.98);
+            border-bottom: 12px solid #ffb3b3;
+        }
+
+        .mouth.expression-neutral {
+            border-bottom: 14px solid #ffa0a0;
+            border-radius: 30% 30% 30% 30%;       /* مستقيم نوعاً ما */
+            width: 320px;
+            height: 80px;
+            transform: scale(1);
+            border-bottom: 14px solid #ffa0a0;
+        }
+
+        .mouth.expression-frown {
+            border-bottom: none;
+            border-top: 18px solid #ffa5a5;       /* قلب الوجه */
+            border-radius: 180px 180px 30px 30px;
+            width: 330px;
+            height: 90px;
+            transform: scale(0.98) translateY(10px);
+            border-top: 18px solid #ffa5a5;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.3);
+        }
+
+        /* حالة اضافية: فرح شديد (عندما يكون المؤشر قريب جداً مع حركة سريعة) */
+        .mouth.expression-overjoy {
+            border-bottom: 28px solid #ff2929;
+            border-radius: 0 0 300px 300px;
+            width: 440px;
+            height: 160px;
+            transform: scale(1.08) translateY(-8px);
+            border-bottom: 28px solid #ff2929;
+            filter: drop-shadow(0 15px 20px #ff000055);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- صف العيون -->
+    <div class="eyes-row">
+        <div class="eye-wrapper">
+            <div class="eye" id="eyeLeft">
+                <div class="iris" id="irisLeft">
+                    <div class="pupil"></div>
+                </div>
+                <div class="highlight"></div>
+                <div class="highlight-secondary"></div>
+            </div>
+            <div class="lid-line"></div>
+            <div class="eye-shadow"></div>
+        </div>
+        <div class="eye-wrapper">
+            <div class="eye" id="eyeRight">
+                <div class="iris" id="irisRight">
+                    <div class="pupil"></div>
+                </div>
+                <div class="highlight"></div>
+                <div class="highlight-secondary"></div>
+            </div>
+            <div class="lid-line"></div>
+            <div class="eye-shadow"></div>
+        </div>
+    </div>
+
+    <!-- الفم العريض الجديد بدون خط سفلي -->
+    <div class="mouth-container">
+        <div class="mouth" id="mouth"></div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const eyeLeft = document.getElementById('eyeLeft');
+        const eyeRight = document.getElementById('eyeRight');
+        const irisLeft = document.getElementById('irisLeft');
+        const irisRight = document.getElementById('irisRight');
+        const mouth = document.getElementById('mouth');
+        
+        const MOVE_LIMIT = 40;
+
+        function getEyeMeasurements() {
+            const rectLeft = eyeLeft.getBoundingClientRect();
+            const rectRight = eyeRight.getBoundingClientRect();
+
+            const leftEyeCenter = {
+                x: rectLeft.left + rectLeft.width / 2,
+                y: rectLeft.top + rectLeft.height / 2
+            };
+            const rightEyeCenter = {
+                x: rectRight.left + rectRight.width / 2,
+                y: rectRight.top + rectRight.height / 2
+            };
+
+            const eyeRadius = rectLeft.width / 2;
+            const maxMove = eyeRadius * (MOVE_LIMIT / 100);
+
+            return { leftEyeCenter, rightEyeCenter, maxMove };
+        }
+
+        function moveIris(iris, eyeCenter, pointerX, pointerY, maxMove) {
+            let dx = pointerX - eyeCenter.x;
+            let dy = pointerY - eyeCenter.y;
+            let distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < 1) {
+                iris.style.transform = 'translate(-50%, -50%) translate(0px, 0px)';
+                return;
+            }
+
+            let moveX = dx;
+            let moveY = dy;
+
+            if (distance > maxMove) {
+                const ratio = maxMove / distance;
+                moveX = dx * ratio;
+                moveY = dy * ratio;
+            }
+
+            iris.style.transform = `translate(-50%, -50%) translate(${moveX}px, ${moveY}px)`;
+        }
+
+        function moveEyes(pointerX, pointerY) {
+            const { leftEyeCenter, rightEyeCenter, maxMove } = getEyeMeasurements();
+            moveIris(irisLeft, leftEyeCenter, pointerX, pointerY, maxMove);
+            moveIris(irisRight, rightEyeCenter, pointerX, pointerY, maxMove);
+        }
+
+        // دقيقة وشديدة التفاعل للفم العريض
+        function updateMouthExpression(pointerX, pointerY) {
+            const screenCenterX = window.innerWidth / 2;
+            const screenCenterY = window.innerHeight / 2;
+            
+            const deltaX = pointerX - screenCenterX;
+            const deltaY = pointerY - screenCenterY;
+            const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+            
+            const maxDist = Math.sqrt(
+                Math.pow(window.innerWidth / 2, 2) + 
+                Math.pow(window.innerHeight / 2, 2)
+            );
+            
+            const distRatio = Math.min(distance / maxDist, 1);
+            
+            // اتجاه المؤشر: هل هو في النصف العلوي أم السفلي؟
+            const verticalRatio = (pointerY / window.innerHeight); // 0 أعلى, 1 أسفل
+
+            // دمج عدة عوامل: المسافة + العلوي/السفلي لتعابير أغنى
+            if (distRatio < 0.12) {
+                // قريب جداً جداً: فرح شديد أو مفاجأة كبيرة
+                if (verticalRatio < 0.4) {
+                    // فوق: مفاجأة
+                    mouth.className = 'mouth expression-surprise';
+                } else {
+                    // تحت: فرح مبالغ فيه
+                    mouth.className = 'mouth expression-overjoy';
+                }
+            }
+            else if (distRatio < 0.25) {
+                // قريب: سعيد كبير
+                mouth.className = 'mouth expression-happy';
+            }
+            else if (distRatio < 0.4) {
+                // قريب نوعاً ما: ابتسامة عادية
+                mouth.className = 'mouth expression-smile';
+            }
+            else if (distRatio < 0.6) {
+                // متوسط: محايد
+                mouth.className = 'mouth expression-neutral';
+            }
+            else if (distRatio < 0.8) {
+                // بعيد: حزين خفيف حسب المكان
+                if (verticalRatio < 0.3) {
+                    // الأعلى: مفاجأة بدل الحزن (تغيير طريف)
+                    mouth.className = 'mouth expression-surprise';
+                } else {
+                    mouth.className = 'mouth expression-frown';
+                }
+            }
+            else {
+                // بعيد جداً: حزين / عابس
+                mouth.className = 'mouth expression-frown';
+            }
+
+            // لمسة إضافية: إذا كان المؤشر في أقصى اليمين أو اليسار قد نوسع الفم أكثر
+            const horizontalRatio = Math.abs(deltaX) / (window.innerWidth/2);
+            if (horizontalRatio > 0.9 && distRatio > 0.3 && distRatio < 0.7) {
+                // نضيف صنف مؤقت يزيد العرض بشكل استثنائي، لكن بدون خط تحت
+                mouth.style.width = '460px';
+                mouth.style.borderBottomWidth = '26px';
+            } else {
+                // نعيد العرض الافتراضي حسب الكلاس
+                mouth.style.width = '';
+                mouth.style.borderBottomWidth = '';
+            }
+        }
+
+        function resetMouthToDefault() {
+            mouth.className = 'mouth expression-smile';
+            mouth.style.width = '';    // إعادة أي تعديلات يدوية
+            mouth.style.borderBottomWidth = '';
+        }
+
+        function resetEyes() {
+            irisLeft.style.transform = 'translate(-50%, -50%) translate(0px, 0px)';
+            irisRight.style.transform = 'translate(-50%, -50%) translate(0px, 0px)';
+        }
+
+        function handlePointerMove(x, y) {
+            moveEyes(x, y);
+            updateMouthExpression(x, y);
+        }
+
+        // أحداث الماوس
+        function onMouseMove(event) {
+            handlePointerMove(event.clientX, event.clientY);
+        }
+
+        // أحداث اللمس
+        function onTouchMove(event) {
+            event.preventDefault();
+            if (event.touches.length > 0) {
+                handlePointerMove(event.touches[0].clientX, event.touches[0].clientY);
+            }
+        }
+
+        function onTouchStart(event) {
+            if (event.touches.length > 0) {
+                handlePointerMove(event.touches[0].clientX, event.touches[0].clientY);
+            }
+        }
+
+        function onPointerLeave() {
+            resetEyes();
+            resetMouthToDefault();
+        }
+
+        // ربط الأحداث
+        window.addEventListener('mousemove', onMouseMove);
+        window.addEventListener('mouseleave', onPointerLeave);
+        
+        window.addEventListener('touchmove', onTouchMove, { passive: false });
+        window.addEventListener('touchstart', onTouchStart, { passive: false });
+        window.addEventListener('touchend', onPointerLeave);
+        window.addEventListener('touchcancel', onPointerLeave);
+        
+        window.addEventListener('resize', () => {
+            resetEyes();
+            resetMouthToDefault();
+        });
+
+        resetEyes();
+        resetMouthToDefault();
+
+        // حركة خمول (idle) أعرض وأكثر مرحاً
+        let idleTime = 0;
+        const idleInterval = setInterval(() => {
+            idleTime++;
+            if (idleTime > 8) {
+                const randomX = Math.random() * 20 - 10;
+                const randomY = Math.random() * 10 - 5;
+                irisLeft.style.transform = `translate(-50%, -50%) translate(${randomX}px, ${randomY}px)`;
+                irisRight.style.transform = `translate(-50%, -50%) translate(${randomX}px, ${randomY}px)`;
+                
+                // حركة عشوائية للفم في الخمول
+                const randomMouth = Math.random();
+                if (randomMouth < 0.2) {
+                    mouth.className = 'mouth expression-smile';
+                } else if (randomMouth < 0.4) {
+                    mouth.className = 'mouth expression-happy';
+                } else if (randomMouth < 0.6) {
+                    mouth.className = 'mouth expression-surprise';
+                } else if (randomMouth < 0.8) {
+                    mouth.className = 'mouth expression-neutral';
+                } else {
+                    mouth.className = 'mouth expression-frown';
+                }
+                
+                // بعد فترة نعيد للوضع الطبيعي
+                setTimeout(() => {
+                    resetEyes();
+                    resetMouthToDefault();
+                }, 700);
+                idleTime = 0;
+            }
+        }, 4000);
+
+        window.addEventListener('mousemove', () => { idleTime = 0; });
+        window.addEventListener('touchmove', () => { idleTime = 0; });
+
+    })();
+</script>
+
+</body>
+</html>
